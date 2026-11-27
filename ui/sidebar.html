@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Course Recording Upscaler & Equalizer</title>
+  <style>
+    :root {
+      --bg-color: #1e1e1e;
+      --text-color: #e0e0e0;
+      --muted-color: #999;
+      --card-bg: #2a2a2a;
+      --border-color: #3d3d3d;
+      --hover-bg: #363636;
+      --accent-color: #007aff;
+      --toggle-off: #555;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg-color: #f5f5f5;
+        --text-color: #222;
+        --muted-color: #666;
+        --card-bg: #ffffff;
+        --border-color: #d4d4d4;
+        --hover-bg: #eaeaea;
+        --accent-color: #007aff;
+        --toggle-off: #bbb;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 16px;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      user-select: none;
+    }
+
+    .section {
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted-color);
+      margin-bottom: 10px;
+    }
+
+    /* Large Master Toggle */
+    .master-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background-color: var(--card-bg);
+      color: var(--text-color);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .master-toggle:hover {
+      background-color: var(--hover-bg);
+    }
+
+    .master-toggle-label {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      border-radius: 14px;
+      background-color: var(--toggle-off);
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .master-toggle.active .switch {
+      background-color: var(--accent-color);
+    }
+
+    .master-toggle.active .switch::after {
+      transform: translateX(20px);
+    }
+
+    /* 2 Large Mode Buttons on the Same Line */
+    .mode-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mode-btn {
+      padding: 16px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background-color: var(--card-bg);
+      color: var(--text-color);
+      cursor: pointer;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn:hover {
+      background-color: var(--hover-bg);
+    }
+
+    .mode-btn.active {
+      background-color: var(--accent-color);
+      border-color: var(--accent-color);
+      color: #ffffff;
+    }
+
+    /* 4-Stop Preset Slider */
+    .slider-card {
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background-color: var(--card-bg);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin: 4px 0 10px 0;
+      accent-color: var(--accent-color);
+      cursor: pointer;
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted-color);
+    }
+
+    .slider-labels span {
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: color 0.15s ease, font-weight 0.15s ease;
+    }
+
+    .slider-labels span.active {
+      color: var(--accent-color);
+      font-weight: 700;
+    }
+
+    .controls-disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="section">
+    <button id="master-toggle" class="master-toggle active" type="button">
+      <span class="master-toggle-label">Enhancement</span>
+      <span class="switch"></span>
+    </button>
+  </div>
+
+  <div id="enhancement-controls">
+    <div class="section">
+      <div class="section-title">Mode</div>
+      <div class="mode-row">
+        <button id="mode-lecture" class="mode-btn active" type="button">Lecture</button>
+        <button id="mode-action" class="mode-btn" type="button">Action</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Preset</div>
+      <div class="slider-card">
+        <input id="preset-slider" type="range" min="0" max="3" step="1" value="2">
+        <div class="slider-labels">
+          <span data-index="0">Low</span>
+          <span data-index="1">Medium</span>
+          <span data-index="2" class="active">High</span>
+          <span data-index="3">Ultra</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRESETS = ["low", "medium", "high", "ultra"];
+
+    const masterToggle = document.getElementById("master-toggle");
+    const controlsContainer = document.getElementById("enhancement-controls");
+    const lectureBtn = document.getElementById("mode-lecture");
+    const actionBtn = document.getElementById("mode-action");
+    const presetSlider = document.getElementById("preset-slider");
+    const presetLabels = document.querySelectorAll(".slider-labels span");
+
+    let currentEnabled = true;
+
+    function renderState(state) {
+      if (!state) return;
+
+      if (typeof state.enabled === "boolean") {
+        currentEnabled = state.enabled;
+        masterToggle.classList.toggle("active", state.enabled);
+        controlsContainer.classList.toggle("controls-disabled", !state.enabled);
+      }
+
+      if (state.mode === "lecture" || state.mode === "action") {
+        lectureBtn.classList.toggle("active", state.mode === "lecture");
+        actionBtn.classList.toggle("active", state.mode === "action");
+      }
+
+      if (state.preset) {
+        const idx = PRESETS.indexOf(state.preset);
+        if (idx !== -1) {
+          presetSlider.value = String(idx);
+          presetLabels.forEach((el, i) => {
+            el.classList.toggle("active", i === idx);
+          });
+        }
+      }
+    }
+
+    masterToggle.addEventListener("click", () => {
+      currentEnabled = !currentEnabled;
+      iina.postMessage("toggleEnabled", { enabled: currentEnabled });
+    });
+
+    lectureBtn.addEventListener("click", () => {
+      iina.postMessage("setMode", { mode: "lecture" });
+    });
+
+    actionBtn.addEventListener("click", () => {
+      iina.postMessage("setMode", { mode: "action" });
+    });
+
+    presetSlider.addEventListener("input", () => {
+      const idx = Number(presetSlider.value);
+      const preset = PRESETS[idx];
+      if (preset) {
+        iina.postMessage("setPreset", { preset });
+      }
+    });
+
+    presetLabels.forEach((label) => {
+      label.addEventListener("click", () => {
+        const idx = Number(label.getAttribute("data-index"));
+        const preset = PRESETS[idx];
+        if (preset) {
+          presetSlider.value = String(idx);
+          iina.postMessage("setPreset", { preset });
+        }
+      });
+    });
+
+    iina.onMessage("update", (msg) => {
+      renderState(msg);
+    });
+
+    iina.postMessage("ready", {});
+  </script>
+</body>
+</html>

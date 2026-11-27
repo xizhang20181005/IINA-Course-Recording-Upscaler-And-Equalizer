@@ -1,0 +1,21 @@
+{
+  "name": "Course Recording Upscaler & Equalizer",
+  "identifier": "com.xizhang.iina-course-recording-upscaler-and-equalizer",
+  "description": "Enhance video and audio to make camera recorded courses more legible",
+  "version": "0.1.0",
+  "author": {
+    "name": "Xi Zhang"
+  },
+  "entry": "dist/main.js",
+  "permissions": [
+    "show-osd",
+    "network-request",
+    "file-system"
+  ],
+  "allowedDomains": [
+    "*"
+  ],
+  "sidebarTab": {
+    "name": "Course Enhancer"
+  }
+}

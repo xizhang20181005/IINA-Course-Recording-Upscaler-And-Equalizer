@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.iinaplgz
+.DS_Store
+requirements_local.md
+AGENTS_LOCAL.md

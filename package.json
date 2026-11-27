@@ -1,0 +1,15 @@
+{
+  "name": "iina-course-recording-upscaler-and-equalizer",
+  "version": "0.1.0",
+  "description": "Enhance video and audio to make camera recorded courses more legible",
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --format=iife --outfile=dist/main.js",
+    "package": "npm run build && zip -r iina-course-recording-upscaler-and-equalizer.iinaplgz Info.json dist ui",
+    "clean": "rm -rf dist *.iinaplgz"
+  },
+  "devDependencies": {
+    "esbuild": "^0.20.0",
+    "iina-plugin-definition": "^0.99.3",
+    "typescript": "^5.0.0"
+  }
+}
